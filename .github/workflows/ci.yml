@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Python lint + tests (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: shift_scheduler
+          POSTGRES_PASSWORD: shift_scheduler
+          POSTGRES_DB: shift_scheduler
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U shift_scheduler"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://shift_scheduler:shift_scheduler@localhost:5432/shift_scheduler
+      SCHEDULER_DATABASE_URL: postgresql://shift_scheduler:shift_scheduler@localhost:5432/shift_scheduler
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - name: Tests with coverage gate
+        run: pytest --cov --cov-report=term-missing --cov-fail-under=90
+      - name: Demo seed loads into PostgreSQL
+        run: python -m shift_scheduler.seed --reset --week 2026-12-07
+
+  frontend:
+    name: Frontend test + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
