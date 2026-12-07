@@ -1,5 +1,7 @@
 # Shift Scheduler
 
+[![CI](https://github.com/Skull4721/shift-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/Skull4721/shift-scheduler/actions/workflows/ci.yml)
+
 Builds a fair weekly staff schedule for a small 24/7 operation, such as a veterinary emergency hospital or a dispatch office, that follows every labor and staffing rule. When no valid schedule exists, it explains which requirements conflict and why, in plain English.
 
 ![Weekly grid](docs/weekly-grid.png)
@@ -151,6 +153,34 @@ What the tests cover:
 
 Measured locally: 62 Python tests passing with 99% line coverage (SQLite and PostgreSQL 16), and 7 vitest tests passing. CI enforces at least 90% coverage.
 
+## Tech stack
+
+| Area | Tools |
+|---|---|
+| Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic |
+| Solver | Google OR-Tools CP-SAT |
+| Database | SQLAlchemy 2 with PostgreSQL |
+| Frontend | React, TypeScript, Vite |
+| Exports | iCalendar (.ics) and CSV |
+| Quality | pytest, Vitest, Ruff |
+| CI | GitHub Actions |
+
+## Project layout
+
+```text
+shift_scheduler/  FastAPI API, CP-SAT solver model, exports and database code
+frontend/         React + TypeScript web app (Vite)
+docs/             Screenshots
+tests/            pytest suite (solver constraints, API, exports)
+```
+
+## What CI checks
+
+Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
+
+- **Python lint + tests (PostgreSQL)**: Ruff lint; Tests with coverage gate; Demo seed loads into PostgreSQL
+- **Frontend test + build**: npm ci; npm test; npm run build
+
 ## Design decisions and trade-offs
 
 - **One time axis.** Every shift is an interval in minutes from Monday 00:00 of the scheduled week. Last week's shifts have negative times. Rest across midnight and across the week boundary then needs no special cases.
@@ -178,3 +208,7 @@ Measured locally: 62 Python tests passing with 99% line coverage (SQLite and Pos
 - Shift-swap requests checked against the same validator.
 - A "what if" mode: "if I deny this request, does the week become feasible?" This can reuse the explain mode.
 - Alembic migrations, authentication with manager and staff roles, and a job queue for multi-tenant use.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
