@@ -2,15 +2,13 @@
 
 [![CI](https://github.com/Skull4721/shift-scheduler/actions/workflows/ci.yml/badge.svg)](https://github.com/Skull4721/shift-scheduler/actions/workflows/ci.yml)
 
-Builds a fair weekly staff schedule for a small 24/7 operation, such as a veterinary emergency hospital or a dispatch office, that follows every labor and staffing rule. When no valid schedule exists, it explains which requirements conflict and why, in plain English.
+Builds weekly staff schedules for small 24/7 operations, such as veterinary emergency hospitals or dispatch offices, using configured staffing and labor constraints. If the model is infeasible, it reports conflicting requirements.
 
 ![Weekly grid](docs/weekly-grid.png)
 
-## The problem
+## Scheduling model
 
-In many small 24/7 teams, a manager builds next week's schedule in a spreadsheet. The rules sit in that manager's head: who can work overnights, who has class on Tuesdays, who was approved for the weekend off, and that nobody should close at 23:00 and open again at 07:00. Under time pressure, rules get broken by accident. Some weeks a valid schedule doesn't exist at all, for example after three people were approved for the same weekend. The spreadsheet can't show that. The manager just runs out of options at 11 pm on a Sunday.
-
-This app turns those rules into a constraint model. Google OR-Tools CP-SAT then either finds the best schedule or proves that none exists and names the conflicting requirements.
+The model covers role qualifications, shift coverage, availability, approved time off, weekly hours and rest between shifts. Google OR-Tools CP-SAT searches for feasible schedules and identifies conflicting constraints when no valid schedule exists.
 
 ## Features
 
@@ -201,7 +199,7 @@ Every push and pull request runs [GitHub Actions](.github/workflows/ci.yml):
 - In the UI you can manage pins and run, publish and export schedules. Employees, time off and coverage are edited through the API (Swagger UI at `/docs`), not through screens.
 - The conflict search has a time and count budget. If it runs out, the explanation says so ("There may be more").
 
-## Ideas for later
+## Roadmap
 
 - Fairness over several weeks, using a rolling history of weekends and overnights.
 - Screens for time-off requests, plus email or SMS to staff when a schedule is published.
